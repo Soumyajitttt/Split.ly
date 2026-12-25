@@ -537,63 +537,37 @@ function ArcField({
   );
 }
 
-/** Soft playful shapes floating around the hero. */
-function Buddy({ kind, className = '' }) {
-  const g = {
-    arch: ['#ffc2a3', '#ff6b35'],
-    orb: ['#6aa6ff', '#0056c6'],
-    pill: ['#c3b2ff', '#7a5cff'],
-    wedge: ['#6fe3bd', '#00a67e'],
-    gem: ['#ffd9c7', '#ff8f5e'],
-    dot: ['#bcd6ff', '#2a7dff'],
-  }[kind];
-  /* face is drawn around (0,0) then moved onto the shape */
-  const face = {
-    arch: 'translate(60 67) scale(.6)',
-    orb: 'translate(60 60)',
-    pill: 'translate(60 40) scale(.9)',
-    wedge: 'translate(68 86) scale(.9)',
-  }[kind];
-  const shape = {
-    arch: <path d="M6 106A54 54 0 0 1 114 106L80 106A20 20 0 0 0 40 106Z" />,
-    orb: <circle cx="60" cy="60" r="52" />,
-    pill: <rect x="28" y="4" width="64" height="112" rx="32" />,
-    wedge: <path d="M12 14A104 104 0 0 1 112 114L12 114Z" />,
-    gem: <rect x="26" y="26" width="68" height="68" rx="14" transform="rotate(45 60 60)" />,
-    dot: <circle cx="60" cy="60" r="50" />,
-  }[kind];
-  return (
-    <svg className={`bd bd-${kind} ${className}`} viewBox="0 0 120 120" aria-hidden="true">
-      <defs>
-        <linearGradient id={`bdg-${kind}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={g[0]} />
-          <stop offset="1" stopColor={g[1]} />
-        </linearGradient>
-        <radialGradient id={`bdh-${kind}`} cx=".3" cy=".25" r=".7">
-          <stop offset="0" stopColor="#fff" stopOpacity=".55" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <g fill={`url(#bdg-${kind})`}>{shape}</g>
-      <g fill={`url(#bdh-${kind})`}>{shape}</g>
-      {face && (
-        <g transform={face} fill="none" stroke="#111113" strokeOpacity=".72" strokeWidth="3" strokeLinecap="round">
-          <path d="M-19 -4q5-6 10 0M9 -4q5-6 10 0M-7 8q7 7 14 0" />
-        </g>
-      )}
-    </svg>
-  );
-}
+/** Bill-splitting emojis floating around the hero (replaces the old SVG characters). */
+const EMOJIS = [
+  { e: 'anxious-face-with-sweat', label: 'owing', style: { left: '15%', top: '12%', '--s': '88px', '--r': '-10deg', '--d': '-1s' } },
+  { e: 'savouring-delicious-food-face', label: 'food', style: { left: '6%', top: '40%', '--s': '96px', '--r': '-8deg', '--d': '-3s' } },
+  { e: 'smiling-face-with-smiling-eyes', label: 'relieved', style: { left: '18%', top: '58%', '--s': '48px', '--r': '10deg', '--d': '-5s' }, wide: true },
+  { e: 'smiling-face-with-sunglasses', label: 'trip', style: { right: '26%', top: '10%', '--s': '46px', '--r': '8deg', '--d': '-2s' }, wide: true },
+  { e: 'money-mouth-face', label: 'money', style: { right: '10%', top: '22%', '--s': '84px', '--r': '10deg', '--d': '-4s' } },
+  { e: 'partying-face', label: 'settled', style: { right: '12%', top: '50%', '--s': '90px', '--r': '12deg', '--d': '-6s' } },
+];
+
+const BUDDY_CSS = `
+  .lp-buddies .he { position: absolute; font-size: var(--s); width: 1em; height: 1em; rotate: var(--r); user-select: none;
+    filter: drop-shadow(.02em .05em .07em rgba(17,17,19,.22)); animation: bd-float 7s ease-in-out var(--d) infinite; }
+  .lp.lite .lp-buddies .he { animation: none; }
+  @media (max-width: 960px) {
+    .lp-buddies .he { font-size: calc(var(--s) * .5); }
+    .lp-buddies .he.wide { display: none; }
+    .lp-buddies .he:nth-of-type(1) { left: 5% !important; top: 3% !important; }
+    .lp-buddies .he:nth-of-type(2) { left: 3% !important; top: 72% !important; }
+    .lp-buddies .he:nth-of-type(5) { right: 5% !important; top: 4% !important; }
+    .lp-buddies .he:nth-of-type(6) { right: 3% !important; top: 74% !important; }
+  }
+`;
 
 function HeroBuddies() {
   return (
     <div className="lp-buddies" aria-hidden="true">
-      <Buddy kind="arch" />
-      <Buddy kind="orb" />
-      <Buddy kind="gem" />
-      <Buddy kind="dot" />
-      <Buddy kind="pill" />
-      <Buddy kind="wedge" />
+      <style>{BUDDY_CSS}</style>
+      {EMOJIS.map(({ e, label, style, wide }) => (
+        <img key={label} className={`he${wide ? ' wide' : ''}`} style={style} src={`https://img.icons8.com/3d-fluency/94/${e}.png`} alt="" draggable="false" />
+      ))}
     </div>
   );
 }
@@ -1274,14 +1248,7 @@ export default function Landing() {
 
         /* hero floating shapes */
         .lp-buddies { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-        .bd { position: absolute; display: block; height: auto; filter: drop-shadow(0 18px 20px rgba(30,40,90,.2)); animation: bd-float 7s ease-in-out infinite; }
-        @keyframes bd-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -14px; } }
-        .bd-arch  { width: 128px; left: 15%; top: 12%; rotate: -10deg; animation-delay: -1s; }
-        .bd-orb   { width: 140px; left: 5%; top: 40%; animation-delay: -3s; }
-        .bd-gem   { width: 44px; left: 19%; top: 56%; rotate: 12deg; animation-delay: -5s; }
-        .bd-dot   { width: 32px; right: 27%; top: 12%; animation-delay: -2s; }
-        .bd-pill  { width: 88px; right: 10%; top: 22%; rotate: 8deg; animation-delay: -4s; }
-        .bd-wedge { width: 118px; right: 15%; top: 48%; rotate: 14deg; animation-delay: -6s; }
+        @keyframes bd-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
 
         .hm-stack { display: flex; align-items: center; }
         .lp-av { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-weight: 800; font-family: 'Be Vietnam Pro', sans-serif; flex-shrink: 0; }
@@ -1510,7 +1477,6 @@ export default function Landing() {
            blend-mode glow, big blurred shadows. */
         .lp.lite nav, .lp.lite.lp-scrolled nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(247,246,242,.97); }
         .lp.lite .lp-tag { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,.22); }
-        .lp.lite .bd { filter: none; animation: none; }
         .lp.lite .lp-st .w.em-grad { animation: none; }
         .lp.lite .lp-st.onload .w.em-grad { animation: lp-rise 1s var(--ease) both; animation-delay: calc(var(--i) * 80ms + var(--d, 120ms)); }
         .lp.lite .fc, .lp.lite .fc.open { transition: none; will-change: auto; box-shadow: 0 18px 24px -18px rgba(30,40,90,.4); }
@@ -1525,10 +1491,6 @@ export default function Landing() {
         /* ── Responsive ─────────────────────────────────────── */
         @media (max-width: 960px) {
           .lp-wrap { padding: 0 20px; }
-          .bd-pill, .bd-gem, .bd-dot { display: none; }
-          .bd-arch { width: 76px; left: 4%; top: 3%; }
-          .bd-orb { width: 84px; left: -26px; top: 44%; }
-          .bd-wedge { width: 84px; right: -16px; top: 40%; }
           .lp-stats { gap: 14px; }
           .fc { border-radius: 34px; padding: 8px; }
           .fc-in { inset: 8px; border-radius: 26px; }
@@ -1810,6 +1772,10 @@ export default function Landing() {
           </div>
         </Reveal>
       </section>
+
+      <p style={{ textAlign: 'center', fontSize: 12, margin: '0 0 24px' }}>
+        Emoji icons by <a href="https://icons8.com" target="_blank" rel="noreferrer">Icons8</a>
+      </p>
 
       <Footer />
     </div>
